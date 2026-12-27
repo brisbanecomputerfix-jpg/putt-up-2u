@@ -1,12 +1,18 @@
 import { motion } from 'motion/react';
-import { ArrowUpRight, Briefcase, ShieldCheck } from 'lucide-react';
+import { ArrowUpRight, Briefcase, FileText, ShieldCheck } from 'lucide-react';
 import { EVENT_TYPES } from '../data/content';
 
 interface EventTypesSectionProps {
   onSelectEventType: (eventType: string) => void;
+  onOpenInfoPack: () => void;
+  onRequestCoc: () => void;
 }
 
-export function EventTypesSection({ onSelectEventType }: EventTypesSectionProps) {
+export function EventTypesSection({
+  onSelectEventType,
+  onOpenInfoPack,
+  onRequestCoc,
+}: EventTypesSectionProps) {
   return (
     <section id="events" className="border-t border-[#E5DFD2] bg-[#F7F4EC] py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
@@ -187,6 +193,39 @@ export function EventTypesSection({ onSelectEventType }: EventTypesSectionProps)
               </div>
             </motion.article>
           ))}
+        </div>
+
+        {/* Corporate / School / Council Info Pack Banner */}
+        <div className="mt-10 flex flex-col gap-5 rounded-3xl border border-[#0E3B2C]/15 bg-[#0E3B2C] p-6 text-[#F7F4EC] shadow-[0_18px_40px_-20px_rgba(14,59,44,0.45)] sm:p-8 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-xl">
+            <p className="font-[var(--font-mono)] text-xs font-semibold uppercase tracking-[0.18em] text-[#E8A838]">
+              Approvals Made Easy
+            </p>
+            <h3 className="mt-1.5 font-[var(--font-display)] text-2xl font-extrabold text-[#F7F4EC]">
+              Planning for a school, council, or corporate office?
+            </h3>
+            <p className="mt-1.5 text-sm text-[#F7F4EC]/80">
+              Share our printable 1-page event summary with your committee or venue manager—and request our $20M Certificate of Currency in one click.
+            </p>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:justify-end">
+            <button
+              type="button"
+              onClick={onOpenInfoPack}
+              className="inline-flex items-center justify-center gap-2 rounded-full bg-[#E8A838] px-5 py-3 text-sm font-bold text-[#0E3B2C] transition hover:bg-[#f2b852] cursor-pointer"
+            >
+              <FileText className="h-4 w-4" />
+              <span>View 1-Page Info Pack (Print / PDF)</span>
+            </button>
+            <button
+              type="button"
+              onClick={onRequestCoc}
+              className="inline-flex items-center justify-center gap-2 rounded-full border border-white/25 bg-white/10 px-5 py-3 text-sm font-bold text-[#F7F4EC] transition hover:bg-white/20 cursor-pointer"
+            >
+              <ShieldCheck className="h-4 w-4 text-[#2CA567]" />
+              <span>Request $20M Certificate of Currency</span>
+            </button>
+          </div>
         </div>
       </div>
     </section>

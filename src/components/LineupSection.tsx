@@ -4,13 +4,17 @@ import {
   ArrowRight,
   CalendarRange,
   Check,
+  Clock,
   Maximize2,
   Moon,
+  Package,
   Palette,
+  Truck,
   Users,
 } from 'lucide-react';
 import {
   COURSE_PACKAGES,
+  DRY_HIRE_SPECS,
   FLEXIBLE_HIRE_OPTIONS,
   HOLE_BLUEPRINTS,
   type PackageId,
@@ -24,6 +28,7 @@ interface LineupSectionProps {
   multiDaySelected: boolean;
   brandedSelected: boolean;
   onToggleFlex: (id: 'overnight' | 'multi-day' | 'branded') => void;
+  onQuoteDryHire: () => void;
 }
 
 export function LineupSection({
@@ -33,6 +38,7 @@ export function LineupSection({
   multiDaySelected,
   brandedSelected,
   onToggleFlex,
+  onQuoteDryHire,
 }: LineupSectionProps) {
   const [layoutTab, setLayoutTab] = useState<3 | 6 | 9>(6);
   const visibleHoles = HOLE_BLUEPRINTS.slice(0, layoutTab);
@@ -354,6 +360,64 @@ export function LineupSection({
               );
             })}
           </div>
+        </div>
+
+        {/* DIY Dry-Hire Pickup Specs Panel */}
+        <div className="mt-10 rounded-[2rem] border border-[#E5DFD2] bg-white p-6 scorecard-shadow sm:p-8">
+          <div className="flex flex-col gap-4 border-b border-[#E5DFD2] pb-5 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="inline-flex items-center gap-1.5 font-[var(--font-mono)] text-xs font-semibold uppercase tracking-[0.18em] text-[#1F6E4A]">
+                <Truck className="h-3.5 w-3.5" />
+                DIY Dry-Hire Pickup Guide
+              </p>
+              <h3 className="mt-2 text-2xl font-extrabold text-[#0E3B2C]">
+                Prefer to Collect &amp; Save?
+              </h3>
+              <p className="mt-1 text-sm text-[#4A5D54]">
+                Every course breaks down into flat-pack modular frames with zero tools required—our crew helps load you up at depot pickup.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                onQuoteDryHire();
+                document.getElementById('quote')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-[#0E3B2C] px-5 py-2.5 text-sm font-bold text-[#F7F4EC] transition hover:bg-[#1F6E4A] cursor-pointer"
+            >
+              <span>Quote as DIY Dry-Hire</span>
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          </div>
+
+          <div className="mt-5 grid gap-4 md:grid-cols-3">
+            {DRY_HIRE_SPECS.map((spec) => (
+              <div
+                key={spec.id}
+                className="rounded-2xl border border-[#E5DFD2] bg-[#F7F4EC]/60 p-4"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-[var(--font-display)] text-base font-extrabold text-[#0E3B2C]">
+                    {spec.name}
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 font-[var(--font-mono)] text-[11px] font-semibold text-[#1F6E4A] ring-1 ring-[#E5DFD2]">
+                    <Clock className="h-3 w-3" />
+                    {spec.setupTime}
+                  </span>
+                </div>
+                <p className="mt-2 text-xs leading-relaxed text-[#4A5D54]">
+                  <strong className="text-[#0E3B2C]">Vehicle fit:</strong> {spec.vehicle}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <p className="mt-4 flex items-start gap-2 text-xs text-[#4A5D54]">
+            <Package className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1F6E4A]" />
+            <span>
+              <strong className="text-[#0E3B2C]">Included in load-out:</strong> Modular turf greens, obstacles, mixed junior/youth/adult putter rack, balls (or free soft indoor foam balls), scorecards &amp; pencils.
+            </span>
+          </p>
         </div>
       </div>
     </section>

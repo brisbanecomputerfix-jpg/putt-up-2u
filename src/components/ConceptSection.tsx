@@ -49,7 +49,7 @@ export function ConceptSection() {
                 {item.description}
               </p>
 
-              <div className="mt-6 flex flex-wrap gap-2 border-t border-[#E5DFD2] pt-5">
+              <div className="mt-6 flex flex-wrap content-start gap-2 border-t border-[#E5DFD2] pt-5 md:min-h-[4.25rem]">
                 {item.chips.map((chip) => (
                   <span
                     key={chip}

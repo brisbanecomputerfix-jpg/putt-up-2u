@@ -85,3 +85,28 @@
     transform: none;
   }
 }
+
+@media print {
+  body {
+    background: #FFFFFF !important;
+  }
+  body > #root > div > header,
+  body > #root > div > main,
+  body > #root > div > footer,
+  .no-print {
+    display: none !important;
+  }
+  .info-pack-overlay {
+    position: static !important;
+    background: #FFFFFF !important;
+    padding: 0 !important;
+    backdrop-filter: none !important;
+  }
+  .info-pack-sheet {
+    max-height: none !important;
+    max-width: 100% !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+  }
+}

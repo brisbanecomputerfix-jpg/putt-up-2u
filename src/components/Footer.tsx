@@ -9,7 +9,7 @@ interface FooterProps {
 export function Footer({ onOpenLegal }: FooterProps) {
   return (
     <footer className="bg-[#09291E] text-[#F7F4EC]">
-      <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-16">
+      <div className="mx-auto max-w-7xl px-5 pb-24 pt-14 sm:px-8 md:py-16">
         <div className="grid gap-10 md:grid-cols-12">
           {/* Brand Column */}
           <div className="md:col-span-5">

@@ -90,6 +90,22 @@ export interface FaqItem {
   answer: string;
 }
 
+export interface ReviewItem {
+  id: string;
+  quote: string;
+  author: string;
+  eventLabel: string;
+  location: string;
+  packageUsed: string;
+}
+
+export interface DryHireSpec {
+  id: Exclude<PackageId, 'games-solo'>;
+  name: string;
+  vehicle: string;
+  setupTime: string;
+}
+
 export const BRAND = {
   name: 'PUTT UP 2U',
   tagline: 'Mobile Mini Golf Hire',
@@ -354,6 +370,8 @@ export const EVENT_TYPES: EventTypeCard[] = [
     description:
       'Turn breakout rooms, courtyards, and end-of-year galas into lively friendly tournaments with optional company branding.',
     recommended: '6-Hole or 9-Hole',
+    image: '/images/event-corporate.jpg',
+    imageAlt: 'Smart-casual colleagues playing pop-up mini golf on a sunny Brisbane office deck',
     formEventType: 'Corporate / Team Social',
   },
   {
@@ -461,3 +479,63 @@ export const SURFACE_OPTIONS: SurfaceOption[] = [
 
 export const OVERNIGHT_PRICE = 95;
 export const SUDDEN_DEATH_PRICE = 70;
+
+export const REVIEWS: ReviewItem[] = [
+  {
+    id: 'rev-corp',
+    quote:
+      'Set up on our Level 4 terrace in under half an hour with zero fuss. People stayed chatting and playing long after Friday drinks finished.',
+    author: 'Matt H.',
+    eventLabel: 'Corporate Team Social',
+    location: 'Brisbane CBD',
+    packageUsed: '6-Hole Circuit',
+  },
+  {
+    id: 'rev-wedding',
+    quote:
+      'Hands down the highlight between our ceremony and reception. The greens looked sharp on the lawn and the custom crest sign made every photo.',
+    author: 'Chloe & Sam',
+    eventLabel: 'Engagement Party',
+    location: 'New Farm',
+    packageUsed: '9-Hole Tour',
+  },
+  {
+    id: 'rev-backyard',
+    quote:
+      'Loved having junior putters ready for the little kids right alongside proper adult ones. We kept it overnight and played another round Sunday morning.',
+    author: 'Bec T.',
+    eventLabel: 'Backyard Birthday',
+    location: 'Logan',
+    packageUsed: '3-Hole Pop-Up',
+  },
+  {
+    id: 'rev-school',
+    quote:
+      'Paperwork and $20M liability cover came through fast for our P&C committee, and the kids’ queue kept moving smoothly all afternoon.',
+    author: 'Darren P.',
+    eventLabel: 'School Fete',
+    location: 'Sunshine Coast',
+    packageUsed: '6-Hole Circuit',
+  },
+];
+
+export const DRY_HIRE_SPECS: DryHireSpec[] = [
+  {
+    id: 'compact-3',
+    name: '3-Hole Pop-Up',
+    vehicle: 'Large SUV (rear seats folded) or station wagon',
+    setupTime: '~15 mins',
+  },
+  {
+    id: 'social-6',
+    name: '6-Hole Circuit',
+    vehicle: 'Ute tray, van, or 6×4 trailer',
+    setupTime: '~25 mins',
+  },
+  {
+    id: 'showcase-9',
+    name: '9-Hole Tour',
+    vehicle: 'Large van or caged trailer',
+    setupTime: '~35 mins',
+  },
+];

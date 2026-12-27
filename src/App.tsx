@@ -7,17 +7,25 @@ import { LineupSection } from './components/LineupSection';
 import { ExtrasSection } from './components/ExtrasSection';
 import { EventTypesSection } from './components/EventTypesSection';
 import { StepsSection } from './components/StepsSection';
+import { ReviewsSection } from './components/ReviewsSection';
 import { FaqSection } from './components/FaqSection';
+import { PostcodeChecker } from './components/PostcodeChecker';
 import { QuoteSection } from './components/QuoteSection';
 import { Footer } from './components/Footer';
 import { LegalModal } from './components/LegalModal';
+import { InfoPackModal } from './components/InfoPackModal';
+import { MobileQuickBar } from './components/MobileQuickBar';
 import { useQuoteDraft } from './hooks/useQuoteDraft';
 import type { ExtraItem, PackageId } from './data/content';
 import type { LegalTab } from './data/legal';
 
+const COC_NOTE =
+  'Please include a copy of your $20M Public Liability Certificate of Currency for our venue/school.';
+
 export default function App() {
   const { draft, updateField, toggleSurface, toggleAddon, resetDraft, estimate } = useQuoteDraft();
   const [activeLegal, setActiveLegal] = useState<LegalTab | null>(null);
+  const [infoPackOpen, setInfoPackOpen] = useState(false);
 
   const openLegal = useCallback((tab: LegalTab) => {
     setActiveLegal(tab);
@@ -59,6 +67,18 @@ export default function App() {
     else toggleAddon('indoorFoam');
   };
 
+  const handleRequestCoc = useCallback(() => {
+    const existing = draft.notes.trim();
+    if (!existing.includes('$20M Public Liability Certificate of Currency')) {
+      updateField('notes', existing ? `${existing}\n${COC_NOTE}` : COC_NOTE);
+    }
+    if (draft.eventType === 'Birthday / Backyard Party') {
+      updateField('eventType', 'Corporate / Team Social');
+    }
+    setInfoPackOpen(false);
+    document.getElementById('quote')?.scrollIntoView({ behavior: 'smooth' });
+  }, [draft.eventType, draft.notes, updateField]);
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#F7F4EC] text-[#14221C]">
@@ -73,6 +93,7 @@ export default function App() {
             multiDaySelected={draft.multiDay}
             brandedSelected={draft.brandedPlay}
             onToggleFlex={handleToggleFlex}
+            onQuoteDryHire={() => updateField('serviceLevel', 'dry-hire')}
           />
           <ExtrasSection
             suddenDeath={draft.suddenDeath}
@@ -82,9 +103,19 @@ export default function App() {
           />
           <EventTypesSection
             onSelectEventType={(eventType) => updateField('eventType', eventType)}
+            onOpenInfoPack={() => setInfoPackOpen(true)}
+            onRequestCoc={handleRequestCoc}
           />
           <StepsSection />
+          <ReviewsSection />
           <FaqSection />
+          <section className="border-t border-[#E5DFD2] bg-[#F7F4EC] pt-14 sm:pt-16">
+            <div className="mx-auto max-w-7xl px-5 sm:px-8">
+              <PostcodeChecker
+                onUsePostcode={(val) => updateField('suburb', val)}
+              />
+            </div>
+          </section>
           <QuoteSection
             draft={draft}
             estimate={estimate}
@@ -96,10 +127,16 @@ export default function App() {
           />
         </main>
         <Footer onOpenLegal={openLegal} />
+        <MobileQuickBar />
         <LegalModal
           activeTab={activeLegal}
           onChangeTab={openLegal}
           onClose={closeLegal}
+        />
+        <InfoPackModal
+          open={infoPackOpen}
+          onClose={() => setInfoPackOpen(false)}
+          onRequestCoc={handleRequestCoc}
         />
       </div>
     </MotionConfig>
