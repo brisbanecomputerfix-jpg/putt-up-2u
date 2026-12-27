@@ -20,6 +20,7 @@ import {
   type PackageId,
 } from '../data/content';
 import { HoleBlueprintSvg } from './HoleBlueprintSvg';
+import { trackEvent } from '../lib/analytics';
 
 interface LineupSectionProps {
   selectedPackageId: PackageId;
@@ -172,6 +173,7 @@ export function LineupSection({
                 <button
                   type="button"
                   onClick={() => {
+                    trackEvent('package_selected', { packageId: pkg.id, source: 'lineup_card' });
                     onSelectPackage(pkg.id);
                     document.getElementById('quote')?.scrollIntoView({ behavior: 'smooth' });
                   }}
@@ -222,7 +224,10 @@ export function LineupSection({
                     type="button"
                     role="tab"
                     aria-selected={active}
-                    onClick={() => setLayoutTab(holes)}
+                    onClick={() => {
+                      setLayoutTab(holes);
+                      trackEvent('layout_tab_switched', { holes });
+                    }}
                     className={`flex-1 rounded-full px-4 py-2 text-xs font-bold transition-all cursor-pointer sm:flex-none sm:px-5 sm:text-sm ${
                       active
                         ? 'bg-[#0E3B2C] text-[#F7F4EC] shadow-sm'
@@ -251,6 +256,10 @@ export function LineupSection({
             <button
               type="button"
               onClick={() => {
+                trackEvent('package_selected', {
+                  packageId: activeTabPackage.id,
+                  source: 'layout_explorer',
+                });
                 onSelectPackage(activeTabPackage.id);
                 document.getElementById('quote')?.scrollIntoView({ behavior: 'smooth' });
               }}
@@ -380,6 +389,7 @@ export function LineupSection({
             <button
               type="button"
               onClick={() => {
+                trackEvent('dry_hire_clicked');
                 onQuoteDryHire();
                 document.getElementById('quote')?.scrollIntoView({ behavior: 'smooth' });
               }}

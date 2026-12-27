@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Calendar, Phone } from 'lucide-react';
 import { BRAND } from '../data/content';
+import { trackEvent } from '../lib/analytics';
 
 export function MobileQuickBar() {
   const [pastHero, setPastHero] = useState(false);
@@ -39,6 +40,7 @@ export function MobileQuickBar() {
       <div className="mx-auto grid max-w-md grid-cols-2 gap-2.5">
         <a
           href={BRAND.phoneHref}
+          onClick={() => trackEvent('phone_click', { location: 'mobile_quick_bar' })}
           className="inline-flex items-center justify-center gap-2 rounded-full border border-[#0E3B2C]/20 bg-white px-4 py-3 text-xs font-extrabold text-[#0E3B2C] shadow-xs active:scale-[0.98]"
         >
           <Phone className="h-4 w-4 text-[#1F6E4A]" />

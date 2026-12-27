@@ -16,9 +16,13 @@ import { LegalModal } from './components/LegalModal';
 import { InfoPackModal } from './components/InfoPackModal';
 import { MobileQuickBar } from './components/MobileQuickBar';
 import { useQuoteDraft } from './hooks/useQuoteDraft';
+import { trackEvent } from './lib/analytics';
+import { getRegionFromPath, REGION_BY_SLUG, type RegionConfig } from './data/regions';
 import type { ExtraItem, PackageId } from './data/content';
 import type { LegalTab } from './data/legal';
 
+const DEFAULT_TITLE =
+  'PUTT UP 2U — Mobile Mini Golf Hire | Brisbane, Gold Coast & Sunshine Coast';
 const COC_NOTE =
   'Please include a copy of your $20M Public Liability Certificate of Currency for our venue/school.';
 
@@ -26,6 +30,44 @@ export default function App() {
   const { draft, updateField, toggleSurface, toggleAddon, resetDraft, estimate } = useQuoteDraft();
   const [activeLegal, setActiveLegal] = useState<LegalTab | null>(null);
   const [infoPackOpen, setInfoPackOpen] = useState(false);
+  const [activeRegion, setActiveRegion] = useState<RegionConfig | null>(() =>
+    typeof window !== 'undefined' ? getRegionFromPath(window.location.pathname) : null
+  );
+
+  const navigateRegion = useCallback(
+    (slug: string | null) => {
+      const next = slug ? REGION_BY_SLUG[slug] ?? null : null;
+      setActiveRegion(next);
+      const targetPath = next ? next.path : '/';
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState(null, '', targetPath);
+      }
+      document.title = next ? next.title : DEFAULT_TITLE;
+      if (next) {
+        updateField('suburb', `${next.samplePostcode} (${next.name})`);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [updateField]
+  );
+
+  useEffect(() => {
+    document.title = activeRegion ? activeRegion.title : DEFAULT_TITLE;
+    if (activeRegion && !draft.suburb) {
+      updateField('suburb', `${activeRegion.samplePostcode} (${activeRegion.name})`);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => {
+      const matched = getRegionFromPath(window.location.pathname);
+      setActiveRegion(matched);
+      document.title = matched ? matched.title : DEFAULT_TITLE;
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
 
   const openLegal = useCallback((tab: LegalTab) => {
     setActiveLegal(tab);
@@ -67,7 +109,13 @@ export default function App() {
     else toggleAddon('indoorFoam');
   };
 
+  const handleOpenInfoPack = useCallback(() => {
+    trackEvent('info_pack_opened');
+    setInfoPackOpen(true);
+  }, []);
+
   const handleRequestCoc = useCallback(() => {
+    trackEvent('coc_requested');
     const existing = draft.notes.trim();
     if (!existing.includes('$20M Public Liability Certificate of Currency')) {
       updateField('notes', existing ? `${existing}\n${COC_NOTE}` : COC_NOTE);
@@ -84,7 +132,7 @@ export default function App() {
       <div className="min-h-screen bg-[#F7F4EC] text-[#14221C]">
         <Navbar />
         <main>
-          <Hero />
+          <Hero activeRegion={activeRegion} onSelectRegion={navigateRegion} />
           <ConceptSection />
           <LineupSection
             selectedPackageId={draft.packageId}
@@ -103,7 +151,7 @@ export default function App() {
           />
           <EventTypesSection
             onSelectEventType={(eventType) => updateField('eventType', eventType)}
-            onOpenInfoPack={() => setInfoPackOpen(true)}
+            onOpenInfoPack={handleOpenInfoPack}
             onRequestCoc={handleRequestCoc}
           />
           <StepsSection />
@@ -112,6 +160,7 @@ export default function App() {
           <section className="border-t border-[#E5DFD2] bg-[#F7F4EC] pt-14 sm:pt-16">
             <div className="mx-auto max-w-7xl px-5 sm:px-8">
               <PostcodeChecker
+                initialPostcode={activeRegion?.samplePostcode ?? '4000'}
                 onUsePostcode={(val) => updateField('suburb', val)}
               />
             </div>
@@ -126,7 +175,7 @@ export default function App() {
             onOpenLegal={openLegal}
           />
         </main>
-        <Footer onOpenLegal={openLegal} />
+        <Footer onOpenLegal={openLegal} onSelectRegion={navigateRegion} />
         <MobileQuickBar />
         <LegalModal
           activeTab={activeLegal}

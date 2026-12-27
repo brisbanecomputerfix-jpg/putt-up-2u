@@ -24,6 +24,7 @@ import {
 } from '../data/content';
 import type { LegalTab } from '../data/legal';
 import type { QuoteDraft } from '../hooks/useQuoteDraft';
+import { trackEvent } from '../lib/analytics';
 
 interface QuoteSectionProps {
   draft: QuoteDraft;
@@ -141,6 +142,13 @@ export function QuoteSection({
         );
         return;
       }
+
+      trackEvent('quote_submitted', {
+        packageId: draft.packageId,
+        serviceLevel: draft.serviceLevel,
+        estimatedSubtotal: estimate.knownSubtotal,
+        delivered: Boolean(data.delivered),
+      });
 
       setSubmitResult({
         referenceId: data.referenceId || 'PU2U-SAVED',
@@ -763,6 +771,7 @@ export function QuoteSection({
                 <div className="mt-4 flex flex-col gap-2 text-[#F7F4EC]/80">
                   <a
                     href={`mailto:${BRAND.email}`}
+                    onClick={() => trackEvent('email_click', { location: 'scorecard' })}
                     className="inline-flex items-center gap-2 transition hover:text-[#E8A838]"
                   >
                     <Mail className="h-3.5 w-3.5 text-[#E8A838]" />
@@ -770,6 +779,7 @@ export function QuoteSection({
                   </a>
                   <a
                     href={BRAND.phoneHref}
+                    onClick={() => trackEvent('phone_click', { location: 'scorecard' })}
                     className="inline-flex items-center gap-2 transition hover:text-[#E8A838]"
                   >
                     <Phone className="h-3.5 w-3.5 text-[#E8A838]" />

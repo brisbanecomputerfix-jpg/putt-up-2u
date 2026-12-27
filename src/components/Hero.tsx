@@ -1,8 +1,14 @@
 import { motion } from 'motion/react';
-import { ArrowRight, Flag, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Flag, MapPin, ShieldCheck, Sparkles } from 'lucide-react';
 import { HERO_COPY } from '../data/content';
+import type { RegionConfig } from '../data/regions';
 
-export function Hero() {
+interface HeroProps {
+  activeRegion: RegionConfig | null;
+  onSelectRegion: (slug: string | null) => void;
+}
+
+export function Hero({ activeRegion, onSelectRegion }: HeroProps) {
   return (
     <section
       id="top"
@@ -52,17 +58,54 @@ export function Hero() {
         >
           <div className="inline-flex items-center gap-2 rounded-full border border-[#0E3B2C]/15 bg-white/85 px-4 py-1.5 text-xs font-semibold tracking-wide text-[#0E3B2C] shadow-xs">
             <Flag className="h-3.5 w-3.5 text-[#E8A838]" />
-            <span>{HERO_COPY.eyebrow}</span>
+            <span>{activeRegion ? activeRegion.eyebrow : HERO_COPY.eyebrow}</span>
           </div>
 
           <h1 className="mt-6 text-[2.7rem] font-extrabold leading-[1.03] tracking-[-0.03em] text-[#0E3B2C] sm:text-[3.6rem] lg:text-[4rem]">
-            Real Greens.
-            <span className="mt-1 block text-[#1F6E4A]">Zero Venue Hassle.</span>
+            {activeRegion ? (
+              activeRegion.headline
+            ) : (
+              <>
+                Real Greens.
+                <span className="mt-1 block text-[#1F6E4A]">Zero Venue Hassle.</span>
+              </>
+            )}
           </h1>
 
           <p className="mt-6 max-w-xl text-base leading-relaxed text-[#4A5D54] sm:text-lg">
-            {HERO_COPY.subheadline}
+            {activeRegion ? activeRegion.intro : HERO_COPY.subheadline}
           </p>
+
+          {activeRegion && (
+            <div className="mt-5 max-w-xl rounded-2xl border border-[#2CA567]/30 bg-white/85 p-3.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-[var(--font-mono)] text-[10px] font-bold uppercase tracking-wider text-[#1F6E4A]">
+                  Popular {activeRegion.label} Suburbs
+                </span>
+                <a
+                  href="/"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    onSelectRegion(null);
+                  }}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-[#0E3B2C] underline decoration-[#E8A838] underline-offset-2 transition hover:text-[#1F6E4A]"
+                >
+                  <ArrowLeft className="h-3 w-3" />
+                  <span>All SEQ Regions</span>
+                </a>
+              </div>
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {activeRegion.popularSuburbs.map((sub) => (
+                  <span
+                    key={sub}
+                    className="rounded-full bg-[#F7F4EC] px-2.5 py-1 text-xs font-medium text-[#0E3B2C] ring-1 ring-[#E5DFD2]"
+                  >
+                    {sub}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
 
           <div className="mt-8 flex flex-col gap-3.5 sm:flex-row sm:items-center">
             <a

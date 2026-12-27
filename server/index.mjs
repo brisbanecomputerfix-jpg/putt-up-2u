@@ -48,6 +48,120 @@ const MIME_TYPES = {
   '.woff': 'font/woff',
 };
 
+const REGION_SEO = {
+  brisbane: {
+    slug: 'brisbane',
+    title: 'Mobile Mini Golf Hire Brisbane | PUTT UP 2U',
+    description:
+      'Portable 3, 6 & 9 hole pop-up mini golf hire across Greater Brisbane—New Farm, South Bank, Paddington, West End, Hamilton & CBD. Full-service setup or DIY dry-hire.',
+  },
+  'gold-coast': {
+    slug: 'gold-coast',
+    title: 'Mobile Mini Golf Hire Gold Coast | PUTT UP 2U',
+    description:
+      'Portable 3, 6 & 9 hole pop-up mini golf hire on the Gold Coast—Surfers Paradise, Broadbeach, Burleigh Heads, Southport, Robina & Currumbin. Indoors & out.',
+  },
+  'sunshine-coast': {
+    slug: 'sunshine-coast',
+    title: 'Mobile Mini Golf Hire Sunshine Coast | PUTT UP 2U',
+    description:
+      'Portable 3, 6 & 9 hole pop-up mini golf hire on the Sunshine Coast—Maroochydore, Caloundra, Mooloolaba, Noosa Heads, Buderim & Coolum. $20M insured.',
+  },
+  logan: {
+    slug: 'logan',
+    title: 'Mobile Mini Golf Hire Logan | PUTT UP 2U',
+    description:
+      'Portable 3, 6 & 9 hole pop-up mini golf hire in Logan—Springwood, Beenleigh, Shailer Park, Daisy Hill, Rochedale South & Browns Plains.',
+  },
+  ipswich: {
+    slug: 'ipswich',
+    title: 'Mobile Mini Golf Hire Ipswich | PUTT UP 2U',
+    description:
+      'Portable 3, 6 & 9 hole pop-up mini golf hire in Ipswich—Ipswich CBD, Springfield Lakes, Brookwater, Ripley, Goodna & Karalee. Full-service or DIY.',
+  },
+};
+
+function getAnalyticsStatus() {
+  const umami = Boolean(process.env.UMAMI_WEBSITE_ID && process.env.UMAMI_WEBSITE_ID.trim());
+  const plausible = Boolean(process.env.PLAUSIBLE_DOMAIN && process.env.PLAUSIBLE_DOMAIN.trim());
+  const ga4 = Boolean(process.env.GA4_MEASUREMENT_ID && process.env.GA4_MEASUREMENT_ID.trim());
+  return { umami, plausible, ga4 };
+}
+
+function buildAnalyticsSnippet() {
+  const tags = [];
+  const umamiId = (process.env.UMAMI_WEBSITE_ID || '').trim();
+  if (umamiId) {
+    const src = (process.env.UMAMI_SCRIPT_URL || 'https://analytics.4pxl.com/script.js').trim();
+    tags.push(
+      `<script defer src="${escapeHtml(src)}" data-website-id="${escapeHtml(umamiId)}"></script>`
+    );
+  }
+  const plausibleDomain = (process.env.PLAUSIBLE_DOMAIN || '').trim();
+  if (plausibleDomain) {
+    const src = (process.env.PLAUSIBLE_SCRIPT_URL || 'https://plausible.io/js/script.js').trim();
+    tags.push(
+      `<script defer data-domain="${escapeHtml(plausibleDomain)}" src="${escapeHtml(src)}"></script>`
+    );
+  }
+  const ga4Id = (process.env.GA4_MEASUREMENT_ID || '').trim();
+  if (ga4Id) {
+    tags.push(
+      `<script async src="https://www.googletagmanager.com/gtag/js?id=${escapeHtml(ga4Id)}"></script>`,
+      `<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${escapeHtml(ga4Id)}');</script>`
+    );
+  }
+  return tags.length ? `\n    ${tags.join('\n    ')}\n  ` : '';
+}
+
+function renderHtmlForRoute(pathname) {
+  const indexPath = path.join(DIST_DIR, 'index.html');
+  let html = fs.readFileSync(indexPath, 'utf8');
+  const slug = pathname.replace(/\/+$/, '').replace(/^\/+/, '').toLowerCase();
+  const region = Object.hasOwn(REGION_SEO, slug) ? REGION_SEO[slug] : null;
+  const canonicalUrl = region ? `${SITE_URL}/${region.slug}` : `${SITE_URL}/`;
+
+  // Rewrite canonical & image URLs to match configured SITE_URL
+  html = html.replace(
+    /<link rel="canonical" href="[^"]*"\s*\/?>/i,
+    `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`
+  );
+  html = html.replace(
+    /<meta property="og:url" content="[^"]*"\s*\/?>/i,
+    `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`
+  );
+
+  if (region) {
+    html = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(region.title)}</title>`);
+    html = html.replace(
+      /<meta\s+name="description"\s+content="[^"]*"\s*\/?>/i,
+      `<meta name="description" content="${escapeHtml(region.description)}" />`
+    );
+    html = html.replace(
+      /<meta\s+property="og:title"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:title" content="${escapeHtml(region.title)}" />`
+    );
+    html = html.replace(
+      /<meta\s+property="og:description"\s+content="[^"]*"\s*\/?>/i,
+      `<meta property="og:description" content="${escapeHtml(region.description)}" />`
+    );
+    html = html.replace(
+      /<meta name="twitter:title" content="[^"]*"\s*\/?>/i,
+      `<meta name="twitter:title" content="${escapeHtml(region.title)}" />`
+    );
+    html = html.replace(
+      /<meta name="twitter:description" content="[^"]*"\s*\/?>/i,
+      `<meta name="twitter:description" content="${escapeHtml(region.description)}" />`
+    );
+  }
+
+  const analytics = buildAnalyticsSnippet();
+  if (analytics) {
+    html = html.replace('</head>', `${analytics}</head>`);
+  }
+  return html;
+}
+
 const rateHits = new Map();
 
 function isRateLimited(ip) {
@@ -524,6 +638,20 @@ function serveStatic(req, res, pathname) {
         : 'public, max-age=3600',
   };
 
+  if (ext === '.html') {
+    const html = renderHtmlForRoute(decodedPath);
+    res.writeHead(200, {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-cache',
+    });
+    if (req.method === 'HEAD') {
+      res.end();
+      return;
+    }
+    res.end(html);
+    return;
+  }
+
   res.writeHead(200, headers);
   if (req.method === 'HEAD') {
     res.end();
@@ -535,10 +663,34 @@ function serveStatic(req, res, pathname) {
 const server = http.createServer((req, res) => {
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
 
+  if (url.pathname === '/robots.txt' && (req.method === 'GET' || req.method === 'HEAD')) {
+    const txt = `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`;
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
+    res.end(req.method === 'HEAD' ? undefined : txt);
+    return;
+  }
+
+  if (url.pathname === '/sitemap.xml' && (req.method === 'GET' || req.method === 'HEAD')) {
+    const urls = [
+      { loc: `${SITE_URL}/`, priority: '1.0' },
+      ...Object.keys(REGION_SEO).map((slug) => ({ loc: `${SITE_URL}/${slug}`, priority: slug === 'logan' || slug === 'ipswich' ? '0.8' : '0.9' })),
+    ];
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
+      .map(
+        (u) =>
+          `  <url>\n    <loc>${escapeHtml(u.loc)}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`
+      )
+      .join('\n')}\n</urlset>\n`;
+    res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
+    res.end(req.method === 'HEAD' ? undefined : xml);
+    return;
+  }
+
   if (url.pathname === '/api/health' && (req.method === 'GET' || req.method === 'HEAD')) {
     const providers = getProviderStatus();
+    const analytics = getAnalyticsStatus();
     const mailConfigured = providers.resend || providers.smtp || providers.webhook;
-    return sendJson(res, 200, { ok: true, mailConfigured, providers });
+    return sendJson(res, 200, { ok: true, mailConfigured, providers, analytics });
   }
 
   if (url.pathname === '/api/quote' && req.method === 'POST') {

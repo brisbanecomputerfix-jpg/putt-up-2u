@@ -1,12 +1,15 @@
 import { Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import { BRAND, NAV_ITEMS } from '../data/content';
+import { REGIONS } from '../data/regions';
 import type { LegalTab } from '../data/legal';
+import { trackEvent } from '../lib/analytics';
 
 interface FooterProps {
   onOpenLegal: (tab: LegalTab) => void;
+  onSelectRegion: (slug: string) => void;
 }
 
-export function Footer({ onOpenLegal }: FooterProps) {
+export function Footer({ onOpenLegal, onSelectRegion }: FooterProps) {
   return (
     <footer className="bg-[#09291E] text-[#F7F4EC]">
       <div className="mx-auto max-w-7xl px-5 pb-24 pt-14 sm:px-8 md:py-16">
@@ -28,9 +31,23 @@ export function Footer({ onOpenLegal }: FooterProps) {
               </span>
             </div>
 
-            <p className="mt-4 flex items-center gap-2 text-sm text-[#F7F4EC]/78">
+            <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-[#F7F4EC]/78">
               <MapPin className="h-4 w-4 shrink-0 text-[#E8A838]" />
-              <span>{BRAND.regions}</span>
+              {REGIONS.map((region, idx) => (
+                <span key={region.slug} className="inline-flex items-center gap-2">
+                  <a
+                    href={region.path}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      onSelectRegion(region.slug);
+                    }}
+                    className="transition hover:text-[#E8A838] hover:underline underline-offset-4"
+                  >
+                    {region.label}
+                  </a>
+                  {idx < REGIONS.length - 1 && <span className="text-white/30">•</span>}
+                </span>
+              ))}
             </p>
 
             <div className="mt-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-xs font-semibold text-[#F7F4EC]/90">
@@ -48,6 +65,7 @@ export function Footer({ onOpenLegal }: FooterProps) {
               <li>
                 <a
                   href={`mailto:${BRAND.email}`}
+                  onClick={() => trackEvent('email_click', { location: 'footer' })}
                   className="inline-flex items-center gap-2.5 text-[#F7F4EC]/85 transition hover:text-[#E8A838]"
                 >
                   <Mail className="h-4 w-4 text-[#2CA567]" />
@@ -57,6 +75,7 @@ export function Footer({ onOpenLegal }: FooterProps) {
               <li>
                 <a
                   href={BRAND.phoneHref}
+                  onClick={() => trackEvent('phone_click', { location: 'footer' })}
                   className="inline-flex items-center gap-2.5 text-[#F7F4EC]/85 transition hover:text-[#E8A838]"
                 >
                   <Phone className="h-4 w-4 text-[#2CA567]" />

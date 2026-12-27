@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Mail, Phone, Printer, ShieldCheck, X } from 'lucide-react';
 import { BRAND, COURSE_PACKAGES, OVERNIGHT_PRICE, SUDDEN_DEATH_PRICE } from '../data/content';
+import { trackEvent } from '../lib/analytics';
 
 interface InfoPackModalProps {
   open: boolean;
@@ -184,7 +185,10 @@ export function InfoPackModal({ open, onClose, onRequestCoc }: InfoPackModalProp
             <div className="no-print flex flex-wrap items-center justify-between gap-3 border-t border-[#E5DFD2] bg-[#F7F4EC] px-6 py-4 sm:px-8">
               <button
                 type="button"
-                onClick={() => window.print()}
+                onClick={() => {
+                  trackEvent('info_pack_printed');
+                  window.print();
+                }}
                 className="inline-flex items-center gap-2 rounded-full border border-[#0E3B2C]/20 bg-white px-5 py-2.5 text-xs font-bold text-[#0E3B2C] transition hover:bg-[#EFEAE0] cursor-pointer sm:text-sm"
               >
                 <Printer className="h-4 w-4" />

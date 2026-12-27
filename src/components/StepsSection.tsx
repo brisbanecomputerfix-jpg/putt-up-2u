@@ -27,13 +27,13 @@ export function StepsSection() {
           <svg
             aria-hidden="true"
             viewBox="0 0 900 40"
-            className="pointer-events-none absolute left-0 right-0 top-9 hidden h-10 w-full md:block"
+            className="pointer-events-none absolute left-0 right-0 top-14 hidden h-10 w-full md:block"
             fill="none"
           >
             <path
               d="M90 20 Q 270 0, 450 20 T 810 20"
               stroke="#E8A838"
-              strokeOpacity="0.65"
+              strokeOpacity="0.8"
               strokeWidth="2.5"
               strokeDasharray="7 8"
             />

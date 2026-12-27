@@ -1,14 +1,21 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, CheckCircle2, MapPin, Search } from 'lucide-react';
 import { checkSeqPostcode, QUICK_POSTCODES, type PostcodeCheckResult } from '../data/postcodes';
+import { trackEvent } from '../lib/analytics';
 
 interface PostcodeCheckerProps {
   onUsePostcode: (value: string) => void;
+  initialPostcode?: string;
 }
 
-export function PostcodeChecker({ onUsePostcode }: PostcodeCheckerProps) {
-  const [input, setInput] = useState('4000');
-  const [result, setResult] = useState<PostcodeCheckResult>(() => checkSeqPostcode('4000'));
+export function PostcodeChecker({ onUsePostcode, initialPostcode = '4000' }: PostcodeCheckerProps) {
+  const [input, setInput] = useState(initialPostcode);
+  const [result, setResult] = useState<PostcodeCheckResult>(() => checkSeqPostcode(initialPostcode));
+
+  useEffect(() => {
+    setInput(initialPostcode);
+    setResult(checkSeqPostcode(initialPostcode));
+  }, [initialPostcode]);
 
   const handleCheck = (raw: string) => {
     const cleaned = raw.replace(/\D/g, '').slice(0, 4);
@@ -53,6 +60,11 @@ export function PostcodeChecker({ onUsePostcode }: PostcodeCheckerProps) {
               <button
                 type="button"
                 onClick={() => {
+                  trackEvent('postcode_checked', {
+                    postcode: result.postcode,
+                    region: result.region,
+                    inStandardZone: result.inStandardZone,
+                  });
                   onUsePostcode(
                     result.inStandardZone
                       ? `${result.postcode} (${result.region})`

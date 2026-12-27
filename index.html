@@ -8,6 +8,9 @@
       name="description"
       content="PUTT UP 2U brings a pop-up mini golf course directly to your driveway, boardroom, lawn, or function hall. Servicing Greater Brisbane, Logan, Ipswich, the Gold Coast & Sunshine Coast."
     />
+    <link rel="canonical" href="https://puttup2u.4pxl.com/" />
+    <meta property="og:site_name" content="PUTT UP 2U" />
+    <meta property="og:locale" content="en_AU" />
     <meta
       property="og:title"
       content="PUTT UP 2U — Mobile Mini Golf Hire | Real Greens. Zero Venue Hassle."
@@ -16,13 +19,23 @@
       property="og:description"
       content="Portable 3, 6 & 9 hole mini golf hire across Greater Brisbane, Logan, Ipswich, Gold Coast & Sunshine Coast. Full-service setup or DIY dry-hire pickup."
     />
-    <meta property="og:url" content="https://puttup2u.4pxl.com" />
+    <meta property="og:url" content="https://puttup2u.4pxl.com/" />
     <meta property="og:image" content="https://puttup2u.4pxl.com/images/hero-course.jpg" />
+    <meta property="og:image:width" content="1248" />
+    <meta property="og:image:height" content="832" />
+    <meta
+      property="og:image:alt"
+      content="PUTT UP 2U modular timber-framed emerald green pop-up mini golf course set up for an outdoor South East Queensland event"
+    />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="PUTT UP 2U — Mobile Mini Golf Hire | Real Greens. Zero Venue Hassle." />
     <meta name="twitter:description" content="Portable 3, 6 & 9 hole mini golf hire across Greater Brisbane, Logan, Ipswich, Gold Coast & Sunshine Coast." />
     <meta name="twitter:image" content="https://puttup2u.4pxl.com/images/hero-course.jpg" />
+    <meta
+      name="twitter:image:alt"
+      content="PUTT UP 2U modular timber-framed emerald green pop-up mini golf course set up for an outdoor South East Queensland event"
+    />
     <meta name="theme-color" content="#0E3B2C" />
     <link
       rel="icon"
@@ -40,25 +53,95 @@
         "@context": "https://schema.org",
         "@graph": [
           {
-            "@type": "LocalBusiness",
+            "@type": "WebSite",
+            "@id": "https://puttup2u.4pxl.com/#website",
             "name": "PUTT UP 2U",
-            "url": "https://puttup2u.4pxl.com",
+            "url": "https://puttup2u.4pxl.com/",
+            "inLanguage": "en-AU"
+          },
+          {
+            "@type": "LocalBusiness",
+            "@id": "https://puttup2u.4pxl.com/#business",
+            "name": "PUTT UP 2U",
+            "url": "https://puttup2u.4pxl.com/",
             "image": "https://puttup2u.4pxl.com/images/hero-course.jpg",
             "description": "Mobile mini golf hire servicing Greater Brisbane, Logan, Ipswich, the Gold Coast & Sunshine Coast.",
             "email": "hello@puttup2u.com.au",
             "telephone": "+61430790730",
+            "priceRange": "$340-$1,090+",
+            "address": {
+              "@type": "PostalAddress",
+              "addressRegion": "QLD",
+              "addressCountry": "AU"
+            },
+            "openingHoursSpecification": [
+              {
+                "@type": "OpeningHoursSpecification",
+                "dayOfWeek": [
+                  "Monday",
+                  "Tuesday",
+                  "Wednesday",
+                  "Thursday",
+                  "Friday",
+                  "Saturday",
+                  "Sunday"
+                ],
+                "opens": "07:00",
+                "closes": "20:00"
+              }
+            ],
             "areaServed": [
-              "Greater Brisbane",
-              "Logan",
-              "Ipswich",
-              "Gold Coast",
-              "Sunshine Coast"
+              { "@type": "City", "name": "Brisbane" },
+              { "@type": "City", "name": "Logan" },
+              { "@type": "City", "name": "Ipswich" },
+              { "@type": "City", "name": "Gold Coast" },
+              { "@type": "AdministrativeArea", "name": "Sunshine Coast" }
             ],
             "sameAs": [
               "https://www.instagram.com/puttup2u",
               "https://www.facebook.com/puttup2u"
             ],
-            "priceRange": "$340-$1,090+"
+            "hasOfferCatalog": {
+              "@type": "OfferCatalog",
+              "name": "Mobile Mini Golf Hire Packages & Add-Ons",
+              "itemListElement": [
+                {
+                  "@type": "Offer",
+                  "name": "Compact 3-Hole Pop-Up",
+                  "price": "340",
+                  "priceCurrency": "AUD",
+                  "itemOffered": { "@type": "Service", "name": "Compact 3-Hole Pop-Up Mini Golf Hire" }
+                },
+                {
+                  "@type": "Offer",
+                  "name": "Social 6-Hole Circuit",
+                  "price": "650",
+                  "priceCurrency": "AUD",
+                  "itemOffered": { "@type": "Service", "name": "Social 6-Hole Circuit Mini Golf Hire" }
+                },
+                {
+                  "@type": "Offer",
+                  "name": "Showcase 9-Hole Tour",
+                  "price": "1090",
+                  "priceCurrency": "AUD",
+                  "itemOffered": { "@type": "Service", "name": "Showcase 9-Hole Tour Mini Golf Hire" }
+                },
+                {
+                  "@type": "Offer",
+                  "name": "Keep It Overnight",
+                  "price": "95",
+                  "priceCurrency": "AUD",
+                  "itemOffered": { "@type": "Service", "name": "Overnight Mini Golf Hire Extension" }
+                },
+                {
+                  "@type": "Offer",
+                  "name": "Sudden-Death Finale Hole",
+                  "price": "70",
+                  "priceCurrency": "AUD",
+                  "itemOffered": { "@type": "Service", "name": "Sudden-Death Finale Bonus Green" }
+                }
+              ]
+            }
           },
           {
             "@type": "FAQPage",
