@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-cream: #F7F4EC;
+  --color-cream-deep: #EFEAE0;
+  --color-emerald-club: #0E3B2C;
+  --color-emerald-deep: #09291E;
+  --color-fairway: #1F6E4A;
+  --color-turf: #2CA567;
+  --color-marigold: #E8A838;
+  --color-marigold-soft: #FDF3DC;
+  --color-coral-pin: #D95D39;
+  --color-sand: #E5DFD2;
+  --color-ink: #14221C;
+  --color-moss: #4A5D54;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    font-family: var(--font-sans);
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.025em;
+  }
+}
+
+.turf-dots {
+  background-image: radial-gradient(rgba(14, 59, 44, 0.085) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.turf-dots-light {
+  background-image: radial-gradient(rgba(247, 244, 236, 0.09) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.fairway-stripes {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgba(255, 255, 255, 0.045) 0px,
+    rgba(255, 255, 255, 0.045) 14px,
+    transparent 14px,
+    transparent 28px
+  );
+}
+
+.scorecard-shadow {
+  box-shadow:
+    0 18px 40px -20px rgba(14, 59, 44, 0.22),
+    0 2px 6px rgba(14, 59, 44, 0.06);
+}
+
+.card-lift {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s ease;
+}
+
+.card-lift:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 20px 36px -22px rgba(14, 59, 44, 0.24),
+    0 4px 10px rgba(14, 59, 44, 0.05);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .card-lift:hover {
+    transform: none;
+  }
+}
