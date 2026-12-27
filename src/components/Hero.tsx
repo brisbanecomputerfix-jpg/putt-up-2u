@@ -138,7 +138,7 @@ export function Hero({ activeRegion, onSelectRegion }: HeroProps) {
               href="#play-demo"
               className="font-bold text-[#0E3B2C] underline decoration-[#E8A838] decoration-2 underline-offset-4 transition hover:text-[#1F6E4A]"
             >
-              Try our playable 3-hole mini golf demo ↓
+              Try our playable 9-hole mini golf game ↓
             </a>
           </p>
         </motion.div>

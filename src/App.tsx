@@ -132,11 +132,12 @@ export default function App() {
   const handleClaimChamp = useCallback(
     (payload: ChampPayload) => {
       setChampBadge(payload);
+      const label = payload.holesCount === 9 ? '9-Hole Tour' : '3-Hole Sprint';
       const tag = payload.isChamp
-        ? `[Clubhouse Champ: Sank the 3-hole web challenge in ${payload.totalStrokes} strokes!]`
-        : `[Played the 3-hole web challenge in ${payload.totalStrokes} strokes!]`;
+        ? `[Clubhouse Champ: Sank the ${label} in ${payload.totalStrokes} strokes (Par ${payload.par})!]`
+        : `[Played the ${label} in ${payload.totalStrokes} strokes (Par ${payload.par})!]`;
       const existing = draft.notes.trim();
-      if (!existing.includes('3-hole web challenge')) {
+      if (!existing.includes('Clubhouse Champ:') && !existing.includes('Played the ')) {
         updateField('notes', existing ? `${existing}\n${tag}` : tag);
       }
       document.getElementById('quote')?.scrollIntoView({ behavior: 'smooth' });

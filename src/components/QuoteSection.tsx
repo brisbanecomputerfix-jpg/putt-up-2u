@@ -45,7 +45,13 @@ interface QuoteSectionProps {
   ) => void;
   onReset: () => void;
   onOpenLegal: (tab: LegalTab) => void;
-  champBadge?: { totalStrokes: number; holeInOnes: number; isChamp: boolean } | null;
+  champBadge?: {
+    totalStrokes: number;
+    par: number;
+    holesCount: 3 | 9;
+    holeInOnes: number;
+    isChamp: boolean;
+  } | null;
 }
 
 interface SubmitResult {
@@ -706,8 +712,8 @@ export function QuoteSection({
                     <Trophy className="h-3.5 w-3.5 shrink-0" />
                     <span>
                       {champBadge.isChamp ? 'Clubhouse Champ' : 'Challenge Finisher'} •{' '}
-                      {champBadge.totalStrokes} Strokes
-                      {champBadge.holeInOnes > 0 ? ` (${champBadge.holeInOnes} HIO)` : ''}
+                      {champBadge.holesCount}-Hole ({champBadge.totalStrokes} Strokes)
+                      {champBadge.holeInOnes > 0 ? ` • ${champBadge.holeInOnes} HIO` : ''}
                     </span>
                   </span>
                 </div>
