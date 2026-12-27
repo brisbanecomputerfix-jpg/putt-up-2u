@@ -1,7 +1,12 @@
 import { Mail, MapPin, Phone, ShieldCheck } from 'lucide-react';
 import { BRAND, NAV_ITEMS } from '../data/content';
+import type { LegalTab } from '../data/legal';
 
-export function Footer() {
+interface FooterProps {
+  onOpenLegal: (tab: LegalTab) => void;
+}
+
+export function Footer({ onOpenLegal }: FooterProps) {
   return (
     <footer className="bg-[#09291E] text-[#F7F4EC]">
       <div className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-16">
@@ -102,7 +107,24 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col items-start justify-between gap-3 border-t border-white/12 pt-6 text-xs text-[#F7F4EC]/55 sm:flex-row sm:items-center">
           <p>© {new Date().getFullYear()} {BRAND.name}. All rights reserved.</p>
-          <p>{BRAND.email} | {BRAND.phoneDisplay}</p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <button
+              type="button"
+              onClick={() => onOpenLegal('terms')}
+              className="text-[#F7F4EC]/75 underline decoration-white/25 underline-offset-4 transition hover:text-[#E8A838] cursor-pointer"
+            >
+              Hire Terms &amp; Conditions
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenLegal('privacy')}
+              className="text-[#F7F4EC]/75 underline decoration-white/25 underline-offset-4 transition hover:text-[#E8A838] cursor-pointer"
+            >
+              Privacy Policy
+            </button>
+            <span className="hidden text-white/25 sm:inline">|</span>
+            <span>{BRAND.email} | {BRAND.phoneDisplay}</span>
+          </div>
         </div>
       </div>
     </footer>

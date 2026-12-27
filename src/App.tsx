@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
@@ -9,11 +10,38 @@ import { StepsSection } from './components/StepsSection';
 import { FaqSection } from './components/FaqSection';
 import { QuoteSection } from './components/QuoteSection';
 import { Footer } from './components/Footer';
+import { LegalModal } from './components/LegalModal';
 import { useQuoteDraft } from './hooks/useQuoteDraft';
 import type { ExtraItem, PackageId } from './data/content';
+import type { LegalTab } from './data/legal';
 
 export default function App() {
   const { draft, updateField, toggleSurface, toggleAddon, resetDraft, estimate } = useQuoteDraft();
+  const [activeLegal, setActiveLegal] = useState<LegalTab | null>(null);
+
+  const openLegal = useCallback((tab: LegalTab) => {
+    setActiveLegal(tab);
+    if (window.location.hash !== `#${tab}`) {
+      window.history.replaceState(null, '', `#${tab}`);
+    }
+  }, []);
+
+  const closeLegal = useCallback(() => {
+    setActiveLegal(null);
+    if (window.location.hash === '#terms' || window.location.hash === '#privacy') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  }, []);
+
+  useEffect(() => {
+    const syncFromHash = () => {
+      if (window.location.hash === '#terms') setActiveLegal('terms');
+      else if (window.location.hash === '#privacy') setActiveLegal('privacy');
+    };
+    syncFromHash();
+    window.addEventListener('hashchange', syncFromHash);
+    return () => window.removeEventListener('hashchange', syncFromHash);
+  }, []);
 
   const handleSelectPackage = (pkgId: Exclude<PackageId, 'games-solo'>) => {
     updateField('packageId', pkgId);
@@ -64,9 +92,15 @@ export default function App() {
             onToggleSurface={toggleSurface}
             onToggleAddon={toggleAddon}
             onReset={resetDraft}
+            onOpenLegal={openLegal}
           />
         </main>
-        <Footer />
+        <Footer onOpenLegal={openLegal} />
+        <LegalModal
+          activeTab={activeLegal}
+          onChangeTab={openLegal}
+          onClose={closeLegal}
+        />
       </div>
     </MotionConfig>
   );

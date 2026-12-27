@@ -102,7 +102,7 @@ export const BRAND = {
   instagramHandle: '@puttup2u',
   instagramUrl: 'https://www.instagram.com/puttup2u',
   facebookLabel: 'PUTT UP 2U',
-  facebookUrl: 'https://www.facebook.com',
+  facebookUrl: 'https://www.facebook.com/puttup2u',
   liability: '$20M Public Liability Insured',
   bondAmount: 200,
 };

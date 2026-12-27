@@ -5,6 +5,7 @@ import {
   Check,
   CheckCircle2,
   Clipboard,
+  Loader2,
   Mail,
   Phone,
   RotateCcw,
@@ -21,6 +22,7 @@ import {
   type ServiceLevel,
   type SurfaceOption,
 } from '../data/content';
+import type { LegalTab } from '../data/legal';
 import type { QuoteDraft } from '../hooks/useQuoteDraft';
 
 interface QuoteSectionProps {
@@ -40,11 +42,19 @@ interface QuoteSectionProps {
     key: 'indoorFoam' | 'overnight' | 'suddenDeath' | 'backyardGames' | 'brandedPlay' | 'multiDay'
   ) => void;
   onReset: () => void;
+  onOpenLegal: (tab: LegalTab) => void;
+}
+
+interface SubmitResult {
+  referenceId: string;
+  delivered: boolean;
+  deliveryMode: string;
 }
 
 function buildBriefSummary(
   draft: QuoteDraft,
-  estimate: QuoteSectionProps['estimate']
+  estimate: QuoteSectionProps['estimate'],
+  referenceId?: string
 ): string {
   const pkgLabel = estimate.selectedPkg
     ? `${estimate.selectedPkg.name} (${estimate.selectedPkg.priceLabel})`
@@ -61,7 +71,7 @@ function buildBriefSummary(
   return [
     `Hi PUTT UP 2U Team,`,
     ``,
-    `I'd like to check availability and get a quote:`,
+    referenceId ? `Reference ID: ${referenceId}` : `I'd like to check availability and get a quote:`,
     `• Name: ${draft.name}`,
     `• Email: ${draft.email}`,
     `• Phone: ${draft.phone || 'Not supplied'}`,
@@ -87,9 +97,13 @@ export function QuoteSection({
   onToggleSurface,
   onToggleAddon,
   onReset,
+  onOpenLegal,
 }: QuoteSectionProps) {
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [submitted, setSubmitted] = useState(false);
+  const [honeypot, setHoneypot] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitResult, setSubmitResult] = useState<SubmitResult | null>(null);
   const [copied, setCopied] = useState(false);
 
   const validate = () => {
@@ -104,16 +118,48 @@ export function QuoteSection({
     return Object.keys(next).length === 0;
   };
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
     if (!validate()) return;
-    setSubmitted(true);
-    document.getElementById('quote')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    setSubmitting(true);
+    try {
+      const res = await fetch('/api/quote', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...draft, _website: honeypot }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        if (data.fieldErrors && typeof data.fieldErrors === 'object') {
+          setErrors(data.fieldErrors);
+        }
+        setSubmitError(
+          data.error ||
+            'Could not send your quote right now. Please try again or call 0430 790 730.'
+        );
+        return;
+      }
+
+      setSubmitResult({
+        referenceId: data.referenceId || 'PU2U-SAVED',
+        delivered: Boolean(data.delivered),
+        deliveryMode: data.deliveryMode || 'log-only',
+      });
+      document.getElementById('quote')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch {
+      setSubmitError(
+        'Network error while sending your brief. Please check your connection or call 0430 790 730.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const briefText = buildBriefSummary(draft, estimate);
+  const briefText = buildBriefSummary(draft, estimate, submitResult?.referenceId);
   const mailtoHref = `mailto:${BRAND.email}?subject=${encodeURIComponent(
-    `PUTT UP 2U Date Check — ${draft.eventDate || 'Upcoming Event'} (${draft.suburb || 'SEQ'})`
+    `PUTT UP 2U Date Check — ${draft.eventDate || 'Upcoming Event'} (${draft.suburb || 'SEQ'})${submitResult ? ` [${submitResult.referenceId}]` : ''}`
   )}&body=${encodeURIComponent(briefText)}`;
 
   const handleCopy = async () => {
@@ -148,49 +194,68 @@ export function QuoteSection({
         <div className="mt-12 grid gap-8 lg:grid-cols-12 lg:items-start">
           {/* Left Column: Form or Confirmation */}
           <div className="lg:col-span-8">
-            {submitted ? (
+            {submitResult ? (
               <div className="rounded-[2rem] border border-[#2CA567]/40 bg-white p-7 scorecard-shadow sm:p-10">
                 <div className="flex flex-wrap items-center gap-4">
                   <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#2CA567]/15 text-[#1F6E4A]">
                     <CheckCircle2 className="h-8 w-8" />
                   </span>
                   <div>
-                    <p className="font-[var(--font-mono)] text-xs font-semibold uppercase tracking-widest text-[#1F6E4A]">
-                      Event Brief Ready
-                    </p>
-                    <h3 className="text-2xl font-extrabold text-[#0E3B2C] sm:text-3xl">
-                      Thanks, {draft.name.split(' ')[0]} — We’re Ready to Check {draft.eventDate}!
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-[var(--font-mono)] text-xs font-semibold uppercase tracking-widest text-[#1F6E4A]">
+                        {submitResult.delivered ? 'Quote Request Sent' : 'Event Brief Saved'}
+                      </p>
+                      <span className="rounded-full bg-[#0E3B2C] px-3 py-0.5 font-[var(--font-mono)] text-[11px] font-semibold text-[#E8A838]">
+                        Ref: {submitResult.referenceId}
+                      </span>
+                    </div>
+                    <h3 className="mt-1 text-2xl font-extrabold text-[#0E3B2C] sm:text-3xl">
+                      {submitResult.delivered
+                        ? `Quote Request Sent — Thanks, ${draft.name.split(' ')[0]}!`
+                        : `Event Brief Saved (${submitResult.referenceId})`}
                     </h3>
                   </div>
                 </div>
 
-                <p className="mt-4 text-sm leading-relaxed text-[#4A5D54]">
-                  Your event brief has been compiled below. This preview site doesn’t send server emails automatically, so hit <strong>Send via Email App</strong> to dispatch it straight to <a href={`mailto:${BRAND.email}`} className="font-semibold text-[#0E3B2C] underline decoration-[#E8A838]">{BRAND.email}</a>, or copy it to paste anywhere.
-                </p>
+                {submitResult.delivered ? (
+                  <p className="mt-4 text-sm leading-relaxed text-[#4A5D54]">
+                    We’ve delivered your brief to the <strong>PUTT UP 2U</strong> team and emailed a confirmation copy to <strong>{draft.email}</strong>. We’ll confirm stock for <strong>{draft.eventDate}</strong> and reply with a clear, upfront quote.
+                  </p>
+                ) : (
+                  <p className="mt-4 text-sm leading-relaxed text-[#4A5D54]">
+                    Your brief has been logged on our server under reference <strong>{submitResult.referenceId}</strong>. Instant email relay is still being connected on this server, so please also tap <strong>Send via Email App</strong> below to send it straight to <a href={`mailto:${BRAND.email}`} className="font-semibold text-[#0E3B2C] underline decoration-[#E8A838]">{BRAND.email}</a>, or call us on <strong>{BRAND.phoneDisplay}</strong>.
+                  </p>
+                )}
 
                 <pre className="mt-6 max-h-72 overflow-y-auto whitespace-pre-wrap rounded-2xl border border-[#E5DFD2] bg-[#F7F4EC] p-5 font-[var(--font-mono)] text-xs leading-relaxed text-[#14221C]">
                   {briefText}
                 </pre>
 
                 <div className="mt-6 flex flex-wrap gap-3">
-                  <a
-                    href={mailtoHref}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#0E3B2C] px-6 py-3 text-sm font-bold text-[#F7F4EC] transition hover:bg-[#1F6E4A]"
-                  >
-                    <Mail className="h-4 w-4" />
-                    <span>Send via Email App</span>
-                  </a>
+                  {!submitResult.delivered && (
+                    <a
+                      href={mailtoHref}
+                      className="inline-flex items-center gap-2 rounded-full bg-[#0E3B2C] px-6 py-3 text-sm font-bold text-[#F7F4EC] transition hover:bg-[#1F6E4A]"
+                    >
+                      <Mail className="h-4 w-4" />
+                      <span>Send via Email App</span>
+                    </a>
+                  )}
                   <button
                     type="button"
                     onClick={handleCopy}
-                    className="inline-flex items-center gap-2 rounded-full border border-[#0E3B2C]/20 bg-white px-5 py-3 text-sm font-bold text-[#0E3B2C] transition hover:bg-[#EFEAE0] cursor-pointer"
+                    className={`inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-bold transition cursor-pointer ${
+                      submitResult.delivered
+                        ? 'bg-[#0E3B2C] text-[#F7F4EC] hover:bg-[#1F6E4A]'
+                        : 'border border-[#0E3B2C]/20 bg-white text-[#0E3B2C] hover:bg-[#EFEAE0]'
+                    }`}
                   >
-                    {copied ? <Check className="h-4 w-4 text-[#1F6E4A]" /> : <Clipboard className="h-4 w-4" />}
+                    {copied ? <Check className="h-4 w-4 text-[#2CA567]" /> : <Clipboard className="h-4 w-4" />}
                     <span>{copied ? 'Brief Copied!' : 'Copy Brief'}</span>
                   </button>
                   <button
                     type="button"
-                    onClick={() => setSubmitted(false)}
+                    onClick={() => setSubmitResult(null)}
                     className="inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-semibold text-[#4A5D54] transition hover:text-[#0E3B2C] cursor-pointer"
                   >
                     Edit Details
@@ -199,7 +264,7 @@ export function QuoteSection({
                     type="button"
                     onClick={() => {
                       onReset();
-                      setSubmitted(false);
+                      setSubmitResult(null);
                     }}
                     className="inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-semibold text-[#4A5D54] transition hover:text-[#0E3B2C] cursor-pointer"
                   >
@@ -212,8 +277,22 @@ export function QuoteSection({
               <form
                 onSubmit={handleSubmit}
                 noValidate
-                className="space-y-8 rounded-[2rem] border border-[#E5DFD2] bg-white p-6 scorecard-shadow sm:p-9"
+                className="relative space-y-8 rounded-[2rem] border border-[#E5DFD2] bg-white p-6 scorecard-shadow sm:p-9"
               >
+                {/* Honeypot anti-spam field */}
+                <div className="sr-only" aria-hidden="true">
+                  <label htmlFor="q-website">Website</label>
+                  <input
+                    id="q-website"
+                    name="_website"
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={honeypot}
+                    onChange={(e) => setHoneypot(e.target.value)}
+                  />
+                </div>
+
                 {/* Step 1: Contact */}
                 <div>
                   <h3 className="text-lg font-extrabold text-[#0E3B2C]">1. Your Details</h3>
@@ -545,11 +624,49 @@ export function QuoteSection({
                   />
                 </div>
 
+                {submitError && (
+                  <div
+                    role="alert"
+                    className="flex items-start gap-2.5 rounded-2xl border border-[#D95D39]/35 bg-[#D95D39]/10 px-4 py-3 text-sm font-medium text-[#A13B1E]"
+                  >
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span>{submitError}</span>
+                  </div>
+                )}
+
+                <p className="text-center text-xs text-[#4A5D54]">
+                  By requesting a quote, you agree to our{' '}
+                  <button
+                    type="button"
+                    onClick={() => onOpenLegal('terms')}
+                    className="font-semibold text-[#0E3B2C] underline decoration-[#E8A838] underline-offset-2 transition hover:text-[#1F6E4A] cursor-pointer"
+                  >
+                    Hire Terms &amp; Conditions
+                  </button>{' '}
+                  and{' '}
+                  <button
+                    type="button"
+                    onClick={() => onOpenLegal('privacy')}
+                    className="font-semibold text-[#0E3B2C] underline decoration-[#E8A838] underline-offset-2 transition hover:text-[#1F6E4A] cursor-pointer"
+                  >
+                    Privacy Policy
+                  </button>
+                  .
+                </p>
+
                 <button
                   type="submit"
-                  className="w-full rounded-full bg-[#0E3B2C] px-8 py-4 text-base font-extrabold text-[#F7F4EC] shadow-[0_14px_30px_-14px_rgba(14,59,44,0.6)] transition hover:bg-[#1F6E4A] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8A838] focus-visible:ring-offset-2"
+                  disabled={submitting}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0E3B2C] px-8 py-4 text-base font-extrabold text-[#F7F4EC] shadow-[0_14px_30px_-14px_rgba(14,59,44,0.6)] transition hover:bg-[#1F6E4A] disabled:cursor-not-allowed disabled:opacity-75 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#E8A838] focus-visible:ring-offset-2"
                 >
-                  Check My Date
+                  {submitting ? (
+                    <>
+                      <Loader2 className="h-5 w-5 animate-spin" />
+                      <span>Sending Your Brief…</span>
+                    </>
+                  ) : (
+                    <span>Check My Date</span>
+                  )}
                 </button>
               </form>
             )}
