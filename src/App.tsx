@@ -1,11 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
+import { Flag } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
+import { RegionLocalSection } from './components/RegionLocalSection';
 import { ConceptSection } from './components/ConceptSection';
 import { LineupSection } from './components/LineupSection';
 import { ExtrasSection } from './components/ExtrasSection';
-import { MiniGolfGameSection, type ChampPayload } from './components/MiniGolfGameSection';
+import type { ChampPayload } from './components/MiniGolfGameSection';
 import { EventTypesSection } from './components/EventTypesSection';
 import { StepsSection } from './components/StepsSection';
 import { ReviewsSection } from './components/ReviewsSection';
@@ -22,19 +24,62 @@ import { getRegionFromPath, REGION_BY_SLUG, type RegionConfig } from './data/reg
 import type { ExtraItem, PackageId } from './data/content';
 import type { LegalTab } from './data/legal';
 
+const LazyMiniGolfGameSection = lazy(() =>
+  import('./components/MiniGolfGameSection').then((m) => ({
+    default: m.MiniGolfGameSection,
+  }))
+);
+
 const DEFAULT_TITLE =
   'PUTT UP 2U — Mobile Mini Golf Hire | Brisbane, Gold Coast & Sunshine Coast';
 const COC_NOTE =
   'Please include a copy of your $20M Public Liability Certificate of Currency for our venue/school.';
 
-export default function App() {
+function MiniGolfPlaceholder() {
+  return (
+    <section
+      id="play-demo"
+      className="fairway-stripes relative overflow-hidden border-t border-[#0E3B2C]/15 bg-[#0E3B2C] py-20 text-[#F7F4EC] sm:py-24"
+    >
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <p className="inline-flex items-center gap-2 font-[var(--font-mono)] text-xs font-semibold uppercase tracking-[0.18em] text-[#E8A838]">
+          <Flag className="h-3.5 w-3.5" />
+          Interactive Arcade • Full 9-Hole Showcase Tour
+        </p>
+        <h2 className="mt-3 text-3xl font-extrabold text-[#F7F4EC] sm:text-4xl lg:text-[2.65rem]">
+          Sink It on the Page
+        </h2>
+        <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-[#F7F4EC]/80 sm:text-base">
+          Play our 9-hole pop-up mini golf course right in your browser—complete with moving gates, rotating windmill spinners, brass bumpers, sand traps, water hazards, and portal tunnels.
+        </p>
+        <div className="mt-8 flex aspect-[800/440] w-full items-center justify-center rounded-[1.75rem] border border-white/15 bg-[#09291E] text-sm font-semibold text-[#F7F4EC]/70">
+          Loading interactive 9-hole course…
+        </div>
+      </div>
+    </section>
+  );
+}
+
+interface AppProps {
+  initialPath?: string;
+}
+
+export default function App({ initialPath }: AppProps) {
   const { draft, updateField, toggleSurface, toggleAddon, resetDraft, estimate } = useQuoteDraft();
   const [activeLegal, setActiveLegal] = useState<LegalTab | null>(null);
   const [infoPackOpen, setInfoPackOpen] = useState(false);
   const [champBadge, setChampBadge] = useState<ChampPayload | null>(null);
-  const [activeRegion, setActiveRegion] = useState<RegionConfig | null>(() =>
-    typeof window !== 'undefined' ? getRegionFromPath(window.location.pathname) : null
-  );
+  const [gameMounted, setGameMounted] = useState(false);
+  const [activeRegion, setActiveRegion] = useState<RegionConfig | null>(() => {
+    if (typeof initialPath === 'string') return getRegionFromPath(initialPath);
+    if (typeof window !== 'undefined') return getRegionFromPath(window.location.pathname);
+    return null;
+  });
+
+  // Mount lazy game chunk strictly after hydration to avoid SSR mismatches & shrink initial JS
+  useEffect(() => {
+    setGameMounted(true);
+  }, []);
 
   const navigateRegion = useCallback(
     (slug: string | null) => {
@@ -151,6 +196,7 @@ export default function App() {
         <Navbar />
         <main>
           <Hero activeRegion={activeRegion} onSelectRegion={navigateRegion} />
+          {activeRegion && <RegionLocalSection region={activeRegion} />}
           <ConceptSection />
           <LineupSection
             selectedPackageId={draft.packageId}
@@ -167,7 +213,13 @@ export default function App() {
             indoorFoam={draft.indoorFoam}
             onToggleExtra={handleToggleExtra}
           />
-          <MiniGolfGameSection onClaimChamp={handleClaimChamp} />
+          {gameMounted ? (
+            <Suspense fallback={<MiniGolfPlaceholder />}>
+              <LazyMiniGolfGameSection onClaimChamp={handleClaimChamp} />
+            </Suspense>
+          ) : (
+            <MiniGolfPlaceholder />
+          )}
           <EventTypesSection
             onSelectEventType={(eventType) => updateField('eventType', eventType)}
             onOpenInfoPack={handleOpenInfoPack}

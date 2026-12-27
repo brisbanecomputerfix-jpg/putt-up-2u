@@ -152,11 +152,18 @@ export function Hero({ activeRegion, onSelectRegion }: HeroProps) {
         >
           <div className="relative overflow-hidden rounded-[2rem] border-4 border-white bg-[#0E3B2C] shadow-[0_28px_60px_-24px_rgba(14,59,44,0.42)]">
             <div className="aspect-[16/11] w-full overflow-hidden">
-              <img
-                src="/images/hero-course.jpg"
-                alt="Sunlit South East Queensland lawn event featuring PUTT UP 2U modular timber-framed emerald green pop-up mini golf course"
-                className="h-full w-full object-cover"
-              />
+              <picture>
+                <source srcSet="/images/hero-course.webp" type="image/webp" />
+                <img
+                  src="/images/hero-course.jpg"
+                  width={1248}
+                  height={832}
+                  fetchPriority="high"
+                  decoding="async"
+                  alt="Sunlit South East Queensland lawn event featuring PUTT UP 2U modular timber-framed emerald green pop-up mini golf course"
+                  className="h-full w-full object-cover"
+                />
+              </picture>
             </div>
 
             {/* Subtle bottom vignette for crisp badge readability */}

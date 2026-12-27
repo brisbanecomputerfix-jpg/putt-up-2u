@@ -2,6 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import nodemailer from 'nodemailer';
 
@@ -114,14 +115,96 @@ function buildAnalyticsSnippet() {
   return tags.length ? `\n    ${tags.join('\n    ')}\n  ` : '';
 }
 
+const DEFAULT_SITE_ORIGIN = 'https://puttup2u.4pxl.com';
+const COMPRESSIBLE_EXTS = new Set([
+  '.html',
+  '.js',
+  '.mjs',
+  '.css',
+  '.svg',
+  '.json',
+  '.xml',
+  '.txt',
+]);
+
+function pickEncoding(req) {
+  const accept = String(req.headers['accept-encoding'] || '');
+  if (/\bbr\b/i.test(accept)) return 'br';
+  if (/\bgzip\b/i.test(accept)) return 'gzip';
+  return null;
+}
+
+function sendCompressedBuffer(req, res, statusCode, headers, rawText) {
+  const buf = Buffer.isBuffer(rawText) ? rawText : Buffer.from(rawText, 'utf8');
+  const encoding = pickEncoding(req);
+  const outHeaders = { ...headers, Vary: 'Accept-Encoding' };
+  let payload = buf;
+
+  if (encoding === 'br' && buf.length >= 256) {
+    payload = zlib.brotliCompressSync(buf, {
+      params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 },
+    });
+    outHeaders['Content-Encoding'] = 'br';
+  } else if (encoding === 'gzip' && buf.length >= 256) {
+    payload = zlib.gzipSync(buf, { level: 6 });
+    outHeaders['Content-Encoding'] = 'gzip';
+  }
+
+  outHeaders['Content-Length'] = String(payload.length);
+  res.writeHead(statusCode, outHeaders);
+  if (req.method === 'HEAD') {
+    res.end();
+    return;
+  }
+  res.end(payload);
+}
+
+function getSeoStatus() {
+  const prerendered = fs.existsSync(path.join(DIST_DIR, 'brisbane', 'index.html'));
+  return {
+    compression: true,
+    prerendered,
+    noindexStaging: process.env.NOINDEX_STAGING === 'true',
+    googleVerified: Boolean((process.env.GOOGLE_SITE_VERIFICATION || '').trim()),
+    bingVerified: Boolean((process.env.BING_SITE_VERIFICATION || '').trim()),
+  };
+}
+
+function buildVerificationTags() {
+  const tags = [];
+  const gToken = (process.env.GOOGLE_SITE_VERIFICATION || '').trim();
+  if (gToken) {
+    tags.push(`<meta name="google-site-verification" content="${escapeHtml(gToken)}" />`);
+  }
+  const bToken = (process.env.BING_SITE_VERIFICATION || '').trim();
+  if (bToken) {
+    tags.push(`<meta name="msvalidate.01" content="${escapeHtml(bToken)}" />`);
+  }
+  if (process.env.NOINDEX_STAGING === 'true') {
+    tags.push('<meta name="robots" content="noindex, nofollow" />');
+  }
+  return tags.length ? `\n    ${tags.join('\n    ')}\n  ` : '';
+}
+
 function renderHtmlForRoute(pathname) {
-  const indexPath = path.join(DIST_DIR, 'index.html');
-  let html = fs.readFileSync(indexPath, 'utf8');
   const slug = pathname.replace(/\/+$/, '').replace(/^\/+/, '').toLowerCase();
   const region = Object.hasOwn(REGION_SEO, slug) ? REGION_SEO[slug] : null;
+
+  const regionPrerendered = region
+    ? path.join(DIST_DIR, region.slug, 'index.html')
+    : path.join(DIST_DIR, 'index.html');
+  const indexPath = fs.existsSync(regionPrerendered)
+    ? regionPrerendered
+    : path.join(DIST_DIR, 'index.html');
+
+  let html = fs.readFileSync(indexPath, 'utf8');
   const canonicalUrl = region ? `${SITE_URL}/${region.slug}` : `${SITE_URL}/`;
 
-  // Rewrite canonical & image URLs to match configured SITE_URL
+  // Rewrite ALL default origin references (canonical, og:url, og:image, twitter:image, JSON-LD)
+  if (SITE_URL !== DEFAULT_SITE_ORIGIN) {
+    html = html.replaceAll(DEFAULT_SITE_ORIGIN, SITE_URL);
+  }
+
   html = html.replace(
     /<link rel="canonical" href="[^"]*"\s*\/?>/i,
     `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`
@@ -155,9 +238,9 @@ function renderHtmlForRoute(pathname) {
     );
   }
 
-  const analytics = buildAnalyticsSnippet();
-  if (analytics) {
-    html = html.replace('</head>', `${analytics}</head>`);
+  const headInject = buildVerificationTags() + buildAnalyticsSnippet();
+  if (headInject) {
+    html = html.replace('</head>', `${headInject}</head>`);
   }
   return html;
 }
@@ -640,16 +723,31 @@ function serveStatic(req, res, pathname) {
 
   if (ext === '.html') {
     const html = renderHtmlForRoute(decodedPath);
-    res.writeHead(200, {
-      'Content-Type': 'text/html; charset=utf-8',
-      'Cache-Control': 'no-cache',
-    });
-    if (req.method === 'HEAD') {
-      res.end();
+    return sendCompressedBuffer(
+      req,
+      res,
+      200,
+      {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-cache',
+      },
+      html
+    );
+  }
+
+  if (COMPRESSIBLE_EXTS.has(ext) && req.method !== 'HEAD') {
+    const encoding = pickEncoding(req);
+    const stream = fs.createReadStream(targetPath);
+    if (encoding === 'br') {
+      res.writeHead(200, { ...headers, 'Content-Encoding': 'br', Vary: 'Accept-Encoding' });
+      stream.pipe(zlib.createBrotliCompress({ params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 } })).pipe(res);
       return;
     }
-    res.end(html);
-    return;
+    if (encoding === 'gzip') {
+      res.writeHead(200, { ...headers, 'Content-Encoding': 'gzip', Vary: 'Accept-Encoding' });
+      stream.pipe(zlib.createGzip({ level: 6 })).pipe(res);
+      return;
+    }
   }
 
   res.writeHead(200, headers);
@@ -661,13 +759,28 @@ function serveStatic(req, res, pathname) {
 }
 
 const server = http.createServer((req, res) => {
+  // Permanent 301 redirect from www.* -> canonical non-www SITE_URL
+  const rawHost = String(req.headers['x-forwarded-host'] || req.headers.host || '')
+    .split(',')[0]
+    .trim()
+    .toLowerCase();
+  if (rawHost.startsWith('www.') && !SITE_URL.includes('://www.')) {
+    res.writeHead(301, { Location: `${SITE_URL}${req.url || '/'}` });
+    res.end();
+    return;
+  }
+
   const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
 
   if (url.pathname === '/robots.txt' && (req.method === 'GET' || req.method === 'HEAD')) {
     const txt = `User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: ${SITE_URL}/sitemap.xml\n`;
-    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
-    res.end(req.method === 'HEAD' ? undefined : txt);
-    return;
+    return sendCompressedBuffer(
+      req,
+      res,
+      200,
+      { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' },
+      txt
+    );
   }
 
   if (url.pathname === '/sitemap.xml' && (req.method === 'GET' || req.method === 'HEAD')) {
@@ -681,16 +794,21 @@ const server = http.createServer((req, res) => {
           `  <url>\n    <loc>${escapeHtml(u.loc)}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>${u.priority}</priority>\n  </url>`
       )
       .join('\n')}\n</urlset>\n`;
-    res.writeHead(200, { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' });
-    res.end(req.method === 'HEAD' ? undefined : xml);
-    return;
+    return sendCompressedBuffer(
+      req,
+      res,
+      200,
+      { 'Content-Type': 'application/xml; charset=utf-8', 'Cache-Control': 'public, max-age=3600' },
+      xml
+    );
   }
 
   if (url.pathname === '/api/health' && (req.method === 'GET' || req.method === 'HEAD')) {
     const providers = getProviderStatus();
     const analytics = getAnalyticsStatus();
+    const seo = getSeoStatus();
     const mailConfigured = providers.resend || providers.smtp || providers.webhook;
-    return sendJson(res, 200, { ok: true, mailConfigured, providers, analytics });
+    return sendJson(res, 200, { ok: true, mailConfigured, providers, analytics, seo });
   }
 
   if (url.pathname === '/api/quote' && req.method === 'POST') {

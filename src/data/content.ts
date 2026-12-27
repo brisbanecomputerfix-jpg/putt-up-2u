@@ -370,7 +370,7 @@ export const EVENT_TYPES: EventTypeCard[] = [
     description:
       'Turn breakout rooms, courtyards, and end-of-year galas into lively friendly tournaments with optional company branding.',
     recommended: '6-Hole or 9-Hole',
-    image: '/images/event-corporate.jpg',
+    image: '/images/event-corporate.webp',
     imageAlt: 'Smart-casual colleagues playing pop-up mini golf on a sunny Brisbane office deck',
     formEventType: 'Corporate / Team Social',
   },
@@ -381,7 +381,7 @@ export const EVENT_TYPES: EventTypeCard[] = [
     description:
       'Give guests something effortless to gather around between photos and speeches—complete with custom wedding crest branding.',
     recommended: '6-Hole or 9-Hole',
-    image: '/images/event-wedding.jpg',
+    image: '/images/event-wedding.webp',
     imageAlt: 'Golden-hour Australian garden wedding lawn reception with modular mini golf greens',
     formEventType: 'Wedding / Engagement',
   },
@@ -392,7 +392,7 @@ export const EVENT_TYPES: EventTypeCard[] = [
     description:
       'From kids’ birthdays to milestone evenings, mix junior, youth, and adult putters with Giant Jenga and Cornhole.',
     recommended: '3-Hole or 6-Hole',
-    image: '/images/event-backyard.jpg',
+    image: '/images/event-backyard.webp',
     imageAlt: 'Sunny Australian backyard birthday party with families playing mini golf and lawn games',
     formEventType: 'Birthday / Backyard Party',
   },

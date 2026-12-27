@@ -44,6 +44,10 @@ export function EventTypesSection({
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0E3B2C]">
                   <img
                     src={ev.image}
+                    width={960}
+                    height={720}
+                    loading="lazy"
+                    decoding="async"
                     alt={ev.imageAlt ?? ev.title}
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />

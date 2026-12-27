@@ -163,10 +163,18 @@ export function renderMiniGolfScene(ctx: CanvasRenderingContext2D, state: Render
     ctx.roundRect(wz.x, wz.y, wz.w, wz.h, 8);
     ctx.stroke();
 
-    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.fillStyle = 'rgba(255,255,255,0.58)';
     ctx.font = '700 9px "JetBrains Mono", monospace';
     ctx.textAlign = 'center';
-    ctx.fillText('WATER +1', wz.x + wz.w / 2, wz.y + wz.h / 2 + 3);
+    if (wz.w < 68 && wz.h > wz.w) {
+      ctx.save();
+      ctx.translate(wz.x + wz.w / 2, wz.y + wz.h / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText('WATER +1', 0, 3);
+      ctx.restore();
+    } else {
+      ctx.fillText('WATER +1', wz.x + wz.w / 2, wz.y + wz.h / 2 + 3);
+    }
   }
 
   // 4. Sand traps

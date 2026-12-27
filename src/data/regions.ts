@@ -1,3 +1,8 @@
+export interface LocalHighlight {
+  title: string;
+  detail: string;
+}
+
 export interface RegionConfig {
   slug: string;
   name: string;
@@ -10,6 +15,9 @@ export interface RegionConfig {
   intro: string;
   samplePostcode: string;
   popularSuburbs: string[];
+  localHeading: string;
+  travelNote: string;
+  localHighlights: LocalHighlight[];
 }
 
 export const REGIONS: RegionConfig[] = [
@@ -27,6 +35,25 @@ export const REGIONS: RegionConfig[] = [
       'From inner-city courtyards and boardrooms to riverside lawns and backyard parties across Greater Brisbane—zero out-of-area travel surcharge.',
     samplePostcode: '4000',
     popularSuburbs: ['Brisbane CBD', 'New Farm', 'South Bank', 'Paddington', 'West End', 'Hamilton'],
+    localHeading: 'Tailored for Brisbane Offices, Courtyards & Queenslanders',
+    travelNote: 'Standard Brisbane zone • Zero outer-area surcharge',
+    localHighlights: [
+      {
+        title: 'CBD Boardrooms & Rooftop Socials',
+        detail:
+          'Modular frames glide through lifts and sit steady on low-pile office carpet or terrace decking—swap in free soft indoor foam balls for Friday socials.',
+      },
+      {
+        title: 'Queenslander Lawns & Sloped Decks',
+        detail:
+          'Popular 3-hole and 6-hole layouts fit neatly onto Paddington driveways, New Farm courtyards, and West End entertaining decks with zero pegs or turf damage.',
+      },
+      {
+        title: 'Brisbane Council & School Ready',
+        detail:
+          'Full $20M public liability cover and fast Certificates of Currency for South Bank activations, Hamilton functions, and primary school fetes.',
+      },
+    ],
   },
   {
     slug: 'gold-coast',
@@ -48,6 +75,25 @@ export const REGIONS: RegionConfig[] = [
       'Southport',
       'Robina',
       'Currumbin',
+    ],
+    localHeading: 'Built for Gold Coast Resorts, Weddings & Coastal Homes',
+    travelNote: 'Standard Gold Coast zone • Zero outer-area surcharge',
+    localHighlights: [
+      {
+        title: 'Resort Courtyards & Conferences',
+        detail:
+          'Branded 6-hole and 9-hole circuits anchor Broadbeach and Surfers Paradise conference mixers, trade shows, and end-of-year corporate retreats.',
+      },
+      {
+        title: 'Hinterland & Lawn Weddings',
+        detail:
+          'Clean timber-framed greens blend naturally into Currumbin Valley, Tamborine, and Burleigh Heads cocktail lawns with optional custom wedding crests.',
+      },
+      {
+        title: 'Poolside & Paved Patio Friendly',
+        detail:
+          'Non-marking bases rest gently on Robina pavers, timber decks, and concrete—keep the course overnight (+$95) to play under the festoon lights.',
+      },
     ],
   },
   {
@@ -71,6 +117,25 @@ export const REGIONS: RegionConfig[] = [
       'Buderim',
       'Coolum',
     ],
+    localHeading: 'Ready for Sunshine Coast Fetes, Retreats & Garden Parties',
+    travelNote: 'Standard Sunshine Coast zone • Zero outer-area surcharge',
+    localHighlights: [
+      {
+        title: 'School Fetes & Community Days',
+        detail:
+          'High-throughput 6-hole and 9-hole circuits keep queues moving smoothly at Caloundra, Maroochydore, and Buderim ovals with $20M liability cover.',
+      },
+      {
+        title: 'Noosa & Coolum Coastal Events',
+        detail:
+          'Stylish lawn entertainment for destination engagements, milestone birthdays, and weekend holiday-house gatherings between Mooloolaba and Noosa.',
+      },
+      {
+        title: 'Weather-Ready Coastal Turf',
+        detail:
+          'Light coastal drizzle won’t stop play—and if a heavy afternoon storm rolls in, shift undercover with free soft foam balls or take a full reschedule credit.',
+      },
+    ],
   },
   {
     slug: 'logan',
@@ -93,6 +158,25 @@ export const REGIONS: RegionConfig[] = [
       'Rochedale South',
       'Browns Plains',
     ],
+    localHeading: 'Great Value for Logan Backyards, Schools & Clubs',
+    travelNote: 'Standard Logan zone • Zero outer-area surcharge',
+    localHighlights: [
+      {
+        title: 'Big Backyard Birthday Circuits',
+        detail:
+          'Pair a Compact 3-Hole or Social 6-Hole course with Giant Jenga and Cornhole for effortless family parties across Shailer Park, Daisy Hill, and Beenleigh.',
+      },
+      {
+        title: 'Easy DIY Dry-Hire Savings',
+        detail:
+          'Pick up the flat-pack kit from our SEQ depot—a 3-hole set fits right inside most large SUVs and sets up in roughly 15 minutes with zero tools.',
+      },
+      {
+        title: 'Sports Clubs & School Open Days',
+        detail:
+          'Mixed junior, youth, and adult putters mean toddlers and grandparents play side by side—backed by full $20M public liability insurance.',
+      },
+    ],
   },
   {
     slug: 'ipswich',
@@ -108,6 +192,25 @@ export const REGIONS: RegionConfig[] = [
       'From Springfield Lakes lawns and Brookwater socials to community festivals and corporate days in Ipswich—fast setup on grass, decks, or concrete.',
     samplePostcode: '4305',
     popularSuburbs: ['Ipswich CBD', 'Springfield Lakes', 'Brookwater', 'Ripley', 'Goodna', 'Karalee'],
+    localHeading: 'Designed for Ipswich Acreage, Estates & Community Venues',
+    travelNote: 'Standard Ipswich zone • Zero outer-area surcharge',
+    localHighlights: [
+      {
+        title: 'Springfield Lakes & Ripley Parties',
+        detail:
+          'Compact modular greens fit comfortably onto modern estate yards, alfresco concrete slabs, and double garages without taking over the whole afternoon.',
+      },
+      {
+        title: 'Karalee & Acreage Gatherings',
+        detail:
+          'Step up to the Showcase 9-Hole Tour plus the Sudden-Death Finale Hole (+$70) to anchor 21sts, engagements, and big family reunions.',
+      },
+      {
+        title: 'Community Halls & Council Events',
+        detail:
+          'Indoor foam balls protect hall windows and floors at zero extra cost, while $20M public liability documentation sails through Ipswich venue approvals.',
+      },
+    ],
   },
 ];
 
