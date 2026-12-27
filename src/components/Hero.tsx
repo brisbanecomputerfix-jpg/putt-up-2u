@@ -131,6 +131,16 @@ export function Hero({ activeRegion, onSelectRegion }: HeroProps) {
               {HERO_COPY.coverage}
             </span>
           </div>
+
+          <p className="mt-4 text-sm text-[#4A5D54]">
+            Got 30 seconds?{' '}
+            <a
+              href="#play-demo"
+              className="font-bold text-[#0E3B2C] underline decoration-[#E8A838] decoration-2 underline-offset-4 transition hover:text-[#1F6E4A]"
+            >
+              Try our playable 3-hole mini golf demo ↓
+            </a>
+          </p>
         </motion.div>
 
         {/* Right Editorial Image Column */}

@@ -5,6 +5,7 @@ import { Hero } from './components/Hero';
 import { ConceptSection } from './components/ConceptSection';
 import { LineupSection } from './components/LineupSection';
 import { ExtrasSection } from './components/ExtrasSection';
+import { MiniGolfGameSection, type ChampPayload } from './components/MiniGolfGameSection';
 import { EventTypesSection } from './components/EventTypesSection';
 import { StepsSection } from './components/StepsSection';
 import { ReviewsSection } from './components/ReviewsSection';
@@ -30,6 +31,7 @@ export default function App() {
   const { draft, updateField, toggleSurface, toggleAddon, resetDraft, estimate } = useQuoteDraft();
   const [activeLegal, setActiveLegal] = useState<LegalTab | null>(null);
   const [infoPackOpen, setInfoPackOpen] = useState(false);
+  const [champBadge, setChampBadge] = useState<ChampPayload | null>(null);
   const [activeRegion, setActiveRegion] = useState<RegionConfig | null>(() =>
     typeof window !== 'undefined' ? getRegionFromPath(window.location.pathname) : null
   );
@@ -127,6 +129,21 @@ export default function App() {
     document.getElementById('quote')?.scrollIntoView({ behavior: 'smooth' });
   }, [draft.eventType, draft.notes, updateField]);
 
+  const handleClaimChamp = useCallback(
+    (payload: ChampPayload) => {
+      setChampBadge(payload);
+      const tag = payload.isChamp
+        ? `[Clubhouse Champ: Sank the 3-hole web challenge in ${payload.totalStrokes} strokes!]`
+        : `[Played the 3-hole web challenge in ${payload.totalStrokes} strokes!]`;
+      const existing = draft.notes.trim();
+      if (!existing.includes('3-hole web challenge')) {
+        updateField('notes', existing ? `${existing}\n${tag}` : tag);
+      }
+      document.getElementById('quote')?.scrollIntoView({ behavior: 'smooth' });
+    },
+    [draft.notes, updateField]
+  );
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[#F7F4EC] text-[#14221C]">
@@ -149,6 +166,7 @@ export default function App() {
             indoorFoam={draft.indoorFoam}
             onToggleExtra={handleToggleExtra}
           />
+          <MiniGolfGameSection onClaimChamp={handleClaimChamp} />
           <EventTypesSection
             onSelectEventType={(eventType) => updateField('eventType', eventType)}
             onOpenInfoPack={handleOpenInfoPack}
@@ -173,6 +191,7 @@ export default function App() {
             onToggleAddon={toggleAddon}
             onReset={resetDraft}
             onOpenLegal={openLegal}
+            champBadge={champBadge}
           />
         </main>
         <Footer onOpenLegal={openLegal} onSelectRegion={navigateRegion} />

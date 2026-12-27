@@ -10,6 +10,7 @@ import {
   Phone,
   RotateCcw,
   ShieldCheck,
+  Trophy,
 } from 'lucide-react';
 import {
   BRAND,
@@ -44,6 +45,7 @@ interface QuoteSectionProps {
   ) => void;
   onReset: () => void;
   onOpenLegal: (tab: LegalTab) => void;
+  champBadge?: { totalStrokes: number; holeInOnes: number; isChamp: boolean } | null;
 }
 
 interface SubmitResult {
@@ -99,6 +101,7 @@ export function QuoteSection({
   onToggleAddon,
   onReset,
   onOpenLegal,
+  champBadge,
 }: QuoteSectionProps) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [honeypot, setHoneypot] = useState('');
@@ -696,6 +699,19 @@ export function QuoteSection({
                   {estimate.selectedPkg ? `${estimate.selectedPkg.holes} Holes` : 'Games'}
                 </span>
               </div>
+
+              {champBadge && (
+                <div className="border-b border-[#E8A838]/30 bg-[#E8A838]/15 px-6 py-2.5 text-xs font-bold text-[#E8A838]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Trophy className="h-3.5 w-3.5 shrink-0" />
+                    <span>
+                      {champBadge.isChamp ? 'Clubhouse Champ' : 'Challenge Finisher'} •{' '}
+                      {champBadge.totalStrokes} Strokes
+                      {champBadge.holeInOnes > 0 ? ` (${champBadge.holeInOnes} HIO)` : ''}
+                    </span>
+                  </span>
+                </div>
+              )}
 
               <div className="space-y-3.5 px-6 py-6 text-sm">
                 <div className="flex items-start justify-between gap-3">
